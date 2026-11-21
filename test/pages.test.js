@@ -140,6 +140,10 @@ test('"More than beer" section is editable and hides when empty', async () => {
   assert.match(html, /class="glass"/);
   assert.match(await (await s.req('/es')).text(), /Bebidas[\s\S]*Kombucha CR/);
   assert.equal((await put({ cards: [{ title: 'x', image: 'https://evil/x.jpg' }] })).status, 400, 'only uploaded images');
+  assert.equal((await put({ cards: [{ title: 'Beer', look: 'logo', image: '/img/cas-cider.jpg', alt: 'new pic' }, { title: 'Bar', look: 'cocktail', image: '/img/cas-cider.jpg' }] })).status, 200);
+  html = await (await s.req('/')).text();
+  assert.doesNotMatch(html.split('id="moreBox"')[1].split('</section>')[0], /class="(tile|glass)"/, 'uploaded photo wins over logo/cocktail');
+  assert.match(html, /alt="new pic"/);
   assert.equal((await put({ cards: [] })).status, 200);
   html = await (await s.req('/')).text();
   assert.match(html, /<section class="more" id="more" hidden/);
