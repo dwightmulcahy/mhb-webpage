@@ -48,7 +48,7 @@
       label: 'Beer · Cider · Cocktails',
       listKey: 'cards',
       titleField: 'title',
-      help: 'The “More than beer” cards under the taplist, in this order. Picture: “photo” uses the uploaded photo, “logo” shows the Monkey Head logo on black, “cocktail” shows the cocktail-glass drawing. Spanish fields are optional — English is shown if blank. Delete every card to hide the section.',
+      help: 'The “More than beer” cards under the taplist, in this order. An uploaded photo is always shown; with no photo, “Picture if no photo” picks the Monkey Head logo on black or the cocktail-glass drawing (use “Remove image” to go back to one). Spanish fields are optional — English is shown if blank. Delete every card to hide the section.',
       imageLabel: 'Photo',
       settings: [
         { k: 'eyebrow', label: 'Small heading', type: 'text', w: 2, ph: 'More than beer' },
@@ -61,11 +61,11 @@
         { k: 'title_es', label: 'Título (ES)', type: 'text', w: 2 },
         { k: 'text', label: 'Text', type: 'textarea', w: 2 },
         { k: 'text_es', label: 'Texto (ES)', type: 'textarea', w: 2 },
-        { k: 'look', label: 'Picture', type: 'select', options: ['photo', 'logo', 'cocktail'], def: 'photo' },
+        { k: 'look', label: 'Picture if no photo', type: 'select', options: ['logo', 'cocktail'], def: 'logo' },
         { k: 'alt', label: 'Photo description (for screen readers)', type: 'text', w: 2 },
         { k: 'image', label: 'Photo', type: 'image' },
       ],
-      blank: () => ({ title: 'New card', look: 'photo' }),
+      blank: () => ({ title: 'New card', look: 'logo' }),
     },
     merch: {
       label: 'Merch',
