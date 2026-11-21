@@ -84,13 +84,14 @@
     const head = `<div class="eyebrow">${esc(pick(doc, 'eyebrow', lang) || t('more.eyebrow'))}</div><h2 id="more-h">${esc(pick(doc, 'title', lang) || t('more.title'))}</h2>`;
     return head + `<div class="trio">${cards.map((c) => {
       let pic;
-      if (c.look === 'cocktail') pic = `<div class="glass" aria-hidden="true">${COCKTAIL_SVG}</div>`;
-      else if (c.look === 'photo' && c.image) {
+      // An uploaded photo always wins; "Picture" only picks what to show when there is no photo.
+      if (c.image) {
         const img = `<img src="${esc(c.image)}" alt="${esc(c.alt || '')}" loading="lazy" decoding="async" width="900" height="900">`;
         pic = WEBP.has(c.image) ? `<picture><source type="image/webp" srcset="${esc(c.image.replace(/\.jpg$/, '.webp'))}">${img}</picture>` : img;
-      } else pic = '<div class="tile" aria-hidden="true"><img src="/img/logo-og-white.png" alt="" loading="lazy" width="700" height="428"></div>';
+      } else if (c.look === 'cocktail') pic = `<div class="glass" aria-hidden="true">${COCKTAIL_SVG}</div>`;
+      else pic = '<div class="tile" aria-hidden="true"><img src="/img/logo-og-white.png" alt="" loading="lazy" width="700" height="428"></div>';
       const text = pick(c, 'text', lang);
-      return `<article${c.look === 'cocktail' ? ' class="cocktail"' : ''}>${pic}<h3>${esc(pick(c, 'title', lang))}</h3>${text ? `<p>${esc(text)}</p>` : ''}</article>`;
+      return `<article${!c.image && c.look === 'cocktail' ? ' class="cocktail"' : ''}>${pic}<h3>${esc(pick(c, 'title', lang))}</h3>${text ? `<p>${esc(text)}</p>` : ''}</article>`;
     }).join('')}</div>`;
   }
 
