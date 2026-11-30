@@ -54,7 +54,7 @@ jobs:
           labels: |
             org.opencontainers.image.title=Monkey Head Brewing Website
       - name: Build and push
-        uses: dwightmulcahy/repo-template/.github/actions/docker-publish@5d53ef5f4bc64a296c057d6c64ec10e7a0245c39
+        uses: dwightmulcahy/repo-template/.github/actions/docker-publish@9b4a8a6a8cd8110063c843cc0c5f6f157ba7791a
         with:
           context: .
           file: Dockerfile
