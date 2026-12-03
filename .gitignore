@@ -1,3 +1,6 @@
 data/
 .env
 logwatch-data/
+
+# generated at release time (scripts/build_changelog.py)
+public/changelog.json
