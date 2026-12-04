@@ -55,6 +55,16 @@ test('CSP allows exactly the inline scripts on /admin', async () => {
   }
 });
 
+test('the admin version label opens What\'s new (whats-new.js)', async () => {
+  const html = await (await s.req('/admin')).text();
+  assert.match(html, /<span class="build" id="build" role="button" tabindex="0" aria-haspopup="dialog" data-whats-new /);
+  const src = html.match(/<script src="(\/whats-new\.js\?v=\w+)" data-src="\/changelog\.json" data-key="mhb\.admin\.seenVersion" defer><\/script>/);
+  assert.ok(src, 'whats-new.js is loaded with a cache-busting version');
+  const js = await s.req(src[1]);
+  assert.equal(js.status, 200);
+  assert.match(await js.text(), /\[data-whats-new\]/);
+});
+
 test('assets get cache-busting versions and immutable caching', async () => {
   const html = await (await s.req('/')).text();
   const css = html.match(/href="(\/styles\.css\?v=\w+)"/)[1];
