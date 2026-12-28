@@ -324,6 +324,19 @@ section { padding: 72px 0; scroll-margin-top: 60px; }
 @media (max-width: 900px) { .foot-grid { grid-template-columns: 1fr 1fr; } .foot-brand { grid-column: 1 / -1; } }
 @media (max-width: 520px) { .foot-grid { grid-template-columns: 1fr; gap: 28px; } .foot-col ul { grid-template-columns: 1fr 1fr; column-gap: 16px; } .foot-logo img { width: 180px; } .socials { grid-template-columns: 1fr 1fr; gap: 10px 12px; } .social span { font-size: .85rem; } }
 
+/* 18+ prompt */
+html:has(.age-dlg[open]) { overflow: hidden; }
+.age-dlg { width: min(460px, calc(100% - 32px)); border: 0; border-radius: 18px; padding: 30px 26px 24px; text-align: center; background: var(--ink); color: var(--cream); box-shadow: 0 0 0 4px var(--gold); }
+.age-dlg::backdrop { background: #0b0a09; }
+.age-dlg img { width: 220px; margin: 0 auto 18px; }
+.age-dlg h2 { font-size: clamp(2rem, 8vw, 2.6rem); }
+.age-dlg p { margin: 12px 0 0; color: #d8cfbb; }
+.age-dlg #ageSorry { font-size: 1.1rem; color: var(--cream); outline: none; }
+.age-dlg .btns { justify-content: center; }
+.age-dlg .btn { font: inherit; font-weight: 700; cursor: pointer; }
+.age-dlg .btn.ghost { background: transparent; color: var(--gold); }
+.age-lang { display: inline-block; margin-top: 20px; padding: 6px; font-size: .9rem; color: #d8cfbb; }
+
 /* Mobile Tap popup */
 .tap-dlg { border: 0; padding: 0; background: transparent; max-width: min(460px, calc(100% - 32px)); width: 100%; }
 .tap-dlg::backdrop { background: rgba(10, 8, 6, .72); backdrop-filter: blur(3px); }

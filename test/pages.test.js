@@ -45,6 +45,17 @@ test('How It\'s Done section: eight steps, translated, drawings served', async (
   }
 });
 
+test('18+ prompt: on the home page only, translated, content still in the HTML', async () => {
+  for (const [url, q] of [['/', 'Are you 18 or older?'], ['/es', '¿Es mayor de 18 años?']]) {
+    const html = await (await s.req(url)).text();
+    assert.ok(html.includes(`<h2 id="age-h" data-i18n="age.title">${q}</h2>`));
+    assert.match(html, /<dialog class="age-dlg" id="ageDlg" aria-labelledby="age-h">/, 'closed until age.js opens it');
+    assert.ok(html.indexOf('/age.js') < html.indexOf('<main>'), 'opens before the page paints');
+    assert.match(html, /id="taplist"|id="board"/);
+  }
+  for (const url of ['/board', '/privacy']) assert.doesNotMatch(await (await s.req(url)).text(), /ageDlg/);
+});
+
 test('security headers on HTML', async () => {
   const r = await s.req('/');
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
