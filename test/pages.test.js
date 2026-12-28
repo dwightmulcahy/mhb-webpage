@@ -29,6 +29,22 @@ test('Spanish page', async () => {
   assert.match(html, /id="langBtn" href="\/" hreflang="en"/);
 });
 
+test('How It\'s Done section: eight steps, translated, drawings served', async () => {
+  for (const [url, title] of [['/', 'How It’s Done'], ['/es', 'Así se Hace']]) {
+    const html = await (await s.req(url)).text();
+    const how = html.match(/<section class="how"[\s\S]*?<\/section>/)[0];
+    assert.ok(how.includes(`>${title}</h2>`));
+    assert.doesNotMatch(how, /><\/(h3|p)>|>how\./, 'every string is filled in');
+    const imgs = [...how.matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(imgs.length, 8);
+    for (const src of imgs) {
+      const r = await s.req(src);
+      assert.equal(r.status, 200);
+      assert.match(r.headers.get('content-type'), /image\/svg\+xml/);
+    }
+  }
+});
+
 test('security headers on HTML', async () => {
   const r = await s.req('/');
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
