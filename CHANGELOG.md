@@ -5,6 +5,7 @@ Full generated notes and Docker pull commands are on [GitHub Releases](https://g
 
 ## [Unreleased]
 ### Added
+- "How It's Done" section (EN/ES) on the home page: eight animated cartoon steps showing how beer is brewed. Drawings are in `public/img/brew/`; animation stops when the visitor prefers reduced motion.
 - Announcements section under the hero, editable by staff (owners and editors) in `/admin` → **Announcements**: EN/ES text, type (news, important, special, schedule change), optional button link, and optional show-from / show-until dates.
 - "More than beer" (Beer. Cider. Cocktails.) section is now editable in `/admin` → **Beer · Cider · Cocktails**: section headings and cards (EN/ES text, photo / logo / cocktail picture, photo description).
 ### Changed
