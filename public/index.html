@@ -17,6 +17,21 @@
 </head>
 <body>
 
+<dialog class="age-dlg" id="ageDlg" aria-labelledby="age-h">
+  <img src="/img/logo-og-white.png" alt="Monkey Head Brewing Co." width="700" height="428">
+  <div id="ageAsk">
+    <h2 id="age-h" data-i18n="age.title"></h2>
+    <p data-i18n="age.p"></p>
+    <div class="btns">
+      <button class="btn primary" type="button" id="ageYes" data-i18n="age.yes"></button>
+      <button class="btn ghost" type="button" id="ageNo" data-i18n="age.no"></button>
+    </div>
+  </div>
+  <p id="ageSorry" tabindex="-1" hidden data-i18n="age.sorry"></p>
+  <a class="age-lang" id="ageLang" href="/es" data-i18n="lang.switch"></a>
+</dialog>
+<script src="/age.js"></script>
+
 <div class="banner" id="banner" role="region" data-i18n-attr="aria-label:banner.next"><!--@banner--></div>
 
 <nav class="nav" aria-label="Main">
