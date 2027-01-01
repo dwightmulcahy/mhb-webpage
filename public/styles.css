@@ -218,7 +218,16 @@ section { padding: 72px 0; scroll-margin-top: 60px; }
 .ann-important .ann-tag { background: #c8202a; color: #fff; }
 .ann-body h3 { font-size: 1.7rem; }
 .ann-body p { margin: 6px 0 0; color: #3e3830; }
-.ann-body .btn { margin-top: 12px; }
+.ann-info { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-weight: 600; font-size: .95rem; }
+.ann-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.ann-pics { flex: none; width: 100%; order: -1; }
+.ann-pics a { display: block; }
+.ann-pics img { display: block; width: 100%; height: auto; max-height: 420px; object-fit: cover; border-radius: 10px; }
+.ann-pics.many { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 260px)); gap: 8px; }
+.ann-pics.many img { aspect-ratio: 1; }
+.ann-pic-top { flex-wrap: wrap; }
+@media (min-width: 721px) { .ann-pic-side .ann-pics { order: 1; width: 34%; } .ann-pic-side .ann-pics.many { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 720px) { .ann-pic-side { flex-wrap: wrap; } .ann-pics.many { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .ann { padding: 14px 16px; gap: 12px; } .ann-icon { font-size: 1.4rem; } }
 
 /* merch */

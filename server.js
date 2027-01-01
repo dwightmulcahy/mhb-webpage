@@ -154,6 +154,12 @@ function validateCollection(schemaName, input) {
     for (const f of sc.fields) {
       const v = row[f.k];
       if (f.type === 'bool') { o[f.k] = v === undefined ? !!f.def : !!v; continue; }
+      if (f.type === 'images') {
+        const pics = Array.isArray(v) ? v.filter(Boolean) : [];
+        if (pics.length > f.max) throw new Error(`${label}: at most ${f.max} pictures`);
+        if (!pics.every((p) => typeof p === 'string' && FIELD_RULES.image[0].test(p))) throw new Error(`${label}: each picture ${FIELD_RULES.image[1]}`);
+        o[f.k] = pics; continue;
+      }
       let s = typeof v === 'string' ? v.trim().slice(0, f.type === 'textarea' ? 1000 : 300) : '';
       if (f.type === 'select' && !f.options.includes(s)) s = f.def || f.options[0];
       if (f.req && !s) throw new Error(`${label}: ${f.label} is required`);
@@ -694,7 +700,8 @@ function renderHome(req, lang) {
     .replace('<!--@merch-->', MHBSite.renderMerch(data.merch, lang, t))
     .replace('<!--@social-->', MHBSite.renderSocial(data.social))
     .replace('id="bookTap" href="https://api.whatsapp.com/send?phone=50687337046"', `id="bookTap" href="${escAttr(MHBSite.waLink(data.mobiletap, lang))}"`)
-    .replace('<!--@announce-->', MHBSite.renderAnnouncements(data.announcements, lang, t))
+    .replace('<!--@annHead-->', () => MHBSite.renderAnnHead(data.announcements, lang, t))
+    .replace('<!--@announce-->', () => MHBSite.renderAnnouncements(data.announcements, lang, t))
     .replace('<section class="announce" id="news"', MHBSite.currentAnnouncements(data.announcements).length ? '<section class="announce" id="news"' : '<section class="announce" id="news" hidden')
     .replace('<!--@more-->', () => versionAssets(MHBSite.renderMore(data.more, lang, t)))
     .replace('<section class="more" id="more"', (data.more.cards || []).length ? '<section class="more" id="more"' : '<section class="more" id="more" hidden')

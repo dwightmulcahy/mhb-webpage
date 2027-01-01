@@ -1,5 +1,5 @@
 // Editable collections (shared by the server validator and the /admin editor).
-// Field types: text, textarea, date, time, url, link, image, bool, select, digits, coord
+// Field types: text, textarea, date, time, url, link, image, images, bool, select, digits, coord
 (function (g) {
   const SCHEMAS = {
     events: {
@@ -28,12 +28,28 @@
       label: 'Announcements',
       listKey: 'announcements',
       titleField: 'title',
-      help: 'Notices shown in the Announcements section near the top of the page, in this order (use ↑↓ to put the most important first). Set “Show from” / “Show until” to schedule one; leave them blank to show it right away and until you untick “Show on site” or delete it. Spanish fields are optional — English is shown if blank.',
+      help: 'Notices shown in the Announcements section near the top of the page, in this order (use ↑↓ to put the most important first). Set “Show from” / “Show until” to schedule one; leave them blank to show it right away and until you untick “Show on site” or delete it. Pictures, location, date and button are all optional: leave one blank and it isn’t shown. Spanish fields are optional — English is shown if blank.',
+      settings: [
+        { k: 'eyebrow', label: 'Small heading', type: 'text', w: 2, ph: 'News from the taproom' },
+        { k: 'eyebrow_es', label: 'Encabezado pequeño (ES)', type: 'text', w: 2, ph: 'Noticias del taproom' },
+        { k: 'title', label: 'Section title', type: 'text', w: 2, ph: 'Announcements' },
+        { k: 'title_es', label: 'Título de sección (ES)', type: 'text', w: 2, ph: 'Anuncios' },
+      ],
       fields: [
         { k: 'title', label: 'Headline', type: 'text', req: true, w: 2 },
         { k: 'title_es', label: 'Titular (ES)', type: 'text', w: 2 },
         { k: 'body', label: 'Message', type: 'textarea', w: 2 },
         { k: 'body_es', label: 'Mensaje (ES)', type: 'textarea', w: 2 },
+        { k: 'images', label: 'Pictures (optional, up to 6)', type: 'images', max: 6, w: 4 },
+        { k: 'alt', label: 'Picture description (for screen readers)', type: 'text', w: 2 },
+        { k: 'layout', label: 'Picture position', type: 'select', options: ['side', 'top'], def: 'side' },
+        { k: 'icon', label: 'Emoji (optional)', type: 'text', ph: 'Set by type' },
+        { k: 'place', label: 'Location name (optional)', type: 'text', w: 2, ph: 'Monkey Head Taproom' },
+        { k: 'address', label: 'Address / area (optional)', type: 'text', w: 2 },
+        { k: 'map', label: 'Google Maps link (optional — made from the location if blank)', type: 'url', w: 4 },
+        { k: 'date', label: 'Happening on (optional)', type: 'date' },
+        { k: 'start', label: 'Start', type: 'time' },
+        { k: 'end', label: 'End', type: 'time', w: 2 },
         { k: 'kind', label: 'Type', type: 'select', options: ['news', 'important', 'special', 'closure'], def: 'news' },
         { k: 'active', label: 'Show on site', type: 'bool', def: true },
         { k: 'from', label: 'Show from (optional)', type: 'date' },
@@ -42,7 +58,7 @@
         { k: 'linkText', label: 'Button text', type: 'text', ph: 'More info' },
         { k: 'linkText_es', label: 'Texto del botón (ES)', type: 'text', ph: 'Más info' },
       ],
-      blank: () => ({ title: 'New announcement', kind: 'news', active: true }),
+      blank: () => ({ title: 'New announcement', kind: 'news', layout: 'side', active: true }),
     },
     more: {
       label: 'Beer · Cider · Cocktails',

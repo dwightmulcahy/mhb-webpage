@@ -36,6 +36,7 @@
   };
   const drawAnnounce = () => {
     if (!data.announcements) return;
+    $('#annHead').innerHTML = S.renderAnnHead(data.announcements, I18N.lang, t);
     $('#annList').innerHTML = S.renderAnnouncements(data.announcements, I18N.lang, t);
     showSection('news', S.currentAnnouncements(data.announcements).length > 0);
   };
