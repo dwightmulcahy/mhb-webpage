@@ -8,6 +8,7 @@ Full generated notes and Docker pull commands are on [GitHub Releases](https://g
 - "How It's Done" section (EN/ES) on the home page: eight animated cartoon steps showing how beer is brewed. Drawings are in `public/img/brew/`; animation stops when the visitor prefers reduced motion.
 - 18+ prompt on the home page (EN/ES), remembered on the visitor's device for 30 days. The page content stays in the HTML, so search engines still index it. `/board`, `/admin` and `/privacy` are not gated.
 - Announcements section under the hero, editable by staff (owners and editors) in `/admin` → **Announcements**: EN/ES text, type (news, important, special, schedule change), optional button link, and optional show-from / show-until dates.
+- Announcements can carry up to 6 pictures (beside or above the text), a location with a map button, a date and time, and a custom emoji. The section's headings are editable too.
 - "More than beer" (Beer. Cider. Cocktails.) section is now editable in `/admin` → **Beer · Cider · Cocktails**: section headings and cards (EN/ES text, photo / logo / cocktail picture, photo description).
 ### Changed
 - Home page: the Events section (and its nav/footer links) hides when there are no upcoming events; links to hidden New Release / Announcements sections hide too.

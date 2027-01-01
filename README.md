@@ -12,7 +12,7 @@ Node 22 server with no dependencies, packaged as a Docker image.
 ## Data (in `./data`, survives rebuilds)
 - `taplist.json`: TapListBuilder format. Import/Export it from `/admin`.
 - `events.json`: events. Past events are hidden automatically (Costa Rica time). The next one shows in the top banner.
-- `announcements.json`: notices in the Announcements section under the hero (closures, specials, news). Each can be scheduled with optional "Show from" / "Show until" dates (Costa Rica time) or hidden with "Show on site"; the section disappears when nothing is current. Editable by owners and editors.
+- `announcements.json`: notices in the Announcements section under the hero (closures, specials, news). Each can have up to 6 pictures, a location (with a map button), a date/time, an emoji and a button; the section headings are editable. Each can be scheduled with optional "Show from" / "Show until" dates (Costa Rica time) or hidden with "Show on site"; the section disappears when nothing is current. Editable by owners and editors.
 - `more.json`: the "More than beer" section (heading plus cards; each card has EN/ES text and a photo, the logo or the cocktail drawing).
 - `places.json`: the "Where to Find Us" list.
 - `merch.json`: merchandise items.

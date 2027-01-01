@@ -57,18 +57,27 @@
     return ((doc && doc.announcements) || []).filter((a) => a.active !== false && (!a.from || a.from <= today) && (!a.until || a.until >= today));
   }
   const ANN_ICON = { news: '📣', important: '⚠️', special: '🍻', closure: '🔒' };
+  const renderAnnHead = (doc, lang, t) => `<div class="eyebrow">${esc(pick(doc || {}, 'eyebrow', lang) || t('ann.eyebrow'))}</div><h2 id="ann-h">${esc(pick(doc || {}, 'title', lang) || t('ann.title'))}</h2>`;
   function renderAnnouncements(doc, lang, t) {
     return currentAnnouncements(doc).map((a) => {
       const kind = ANN_ICON[a.kind] ? a.kind : 'news';
       const title = pick(a, 'title', lang), body = pick(a, 'body', lang);
       const until = a.until ? `${t('ann.until')} ${fmtDate(a.until, lang, { weekday: 'short', month: 'short', day: 'numeric' })}` : '';
-      return `<article class="ann ann-${kind}">
-        <span class="ann-icon" aria-hidden="true">${ANN_ICON[kind]}</span>
+      const pics = a.images || [];
+      const where = [a.place, a.address].filter(Boolean).join(' · ');
+      const map = a.map || (where ? mapLink([a.place, a.address].filter(Boolean).join(', ')) : '');
+      const time = [fmtTime(a.start, lang), fmtTime(a.end, lang)].filter(Boolean).join(' – ');
+      const when = [a.date && fmtDate(a.date, lang, { weekday: 'long', month: 'long', day: 'numeric' }), time].filter(Boolean).join(' · ');
+      const alt = (n) => esc((a.alt || title) + (pics.length > 1 ? ` (${n + 1}/${pics.length})` : ''));
+      return `<article class="ann ann-${kind}${pics.length ? ` ann-pic-${a.layout === 'top' ? 'top' : 'side'}` : ''}">
+        ${pics.length ? `<div class="ann-pics${pics.length > 1 ? ' many' : ''}">${pics.map((p, n) => `<a href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="${alt(n)}" loading="lazy" decoding="async"></a>`).join('')}</div>` : ''}
+        <span class="ann-icon" aria-hidden="true">${esc(a.icon || ANN_ICON[kind])}</span>
         <div class="ann-body">
           <div class="ann-meta"><span class="ann-tag">${t('ann.kind.' + kind)}</span>${until ? `<span>${esc(until)}</span>` : ''}</div>
           <h3>${esc(title)}</h3>
           ${body ? `<p>${esc(body).replace(/\n/g, '<br>')}</p>` : ''}
-          ${a.link ? `<a class="btn primary" href="${esc(a.link)}" target="_blank" rel="noopener">${esc(pick(a, 'linkText', lang) || t('ann.more'))}</a>` : ''}
+          ${when || where ? `<div class="ann-info">${when ? `<span>🕓 ${esc(when)}</span>` : ''}${where ? `<span>📍 ${esc(where)}</span>` : ''}</div>` : ''}
+          ${a.link || map ? `<div class="ann-btns">${a.link ? `<a class="btn primary" href="${esc(a.link)}" target="_blank" rel="noopener">${esc(pick(a, 'linkText', lang) || t('ann.more'))}</a>` : ''}${map ? `<a class="btn ghost" href="${esc(map)}" target="_blank" rel="noopener">${t('ann.map')}</a>` : ''}</div>` : ''}
         </div>
       </article>`;
     }).join('');
@@ -283,5 +292,5 @@
     }).join('');
   }
 
-  g.MHBSite = { esc, todayCR, upcoming, eventId, fmtDate, fmtTime, renderEvents, renderBanner, currentAnnouncements, renderAnnouncements, renderMerch, fmtPrice, renderMore, renderPlaces, renderSocial, renderRelease, currentRelease, waLink, waUrl, fixWa, pickTapMessage, renderTapDialog, hoursGroups, hoursLines, renderFactOpen, renderVisit, renderFootVisit };
+  g.MHBSite = { esc, todayCR, upcoming, eventId, fmtDate, fmtTime, renderEvents, renderBanner, currentAnnouncements, renderAnnHead, renderAnnouncements, renderMerch, fmtPrice, renderMore, renderPlaces, renderSocial, renderRelease, currentRelease, waLink, waUrl, fixWa, pickTapMessage, renderTapDialog, hoursGroups, hoursLines, renderFactOpen, renderVisit, renderFootVisit };
 })(typeof window !== 'undefined' ? window : globalThis);

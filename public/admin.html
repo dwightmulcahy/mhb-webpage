@@ -209,6 +209,13 @@ function field(f, v) {
   if (f.type === 'bool') return `<div class="chk ${w}"><label><input type="checkbox" data-k="${f.k}" ${v ? 'checked' : ''}> ${esc(f.label)}</label></div>`;
   if (f.type === 'textarea') return `<div class="${w}"><label>${esc(f.label)}</label><textarea data-k="${f.k}">${esc(v)}</textarea></div>`;
   if (f.type === 'select') return `<div class="${w}"><label>${esc(f.label)}</label><select data-k="${f.k}">${f.options.map((o) => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
+  if (f.type === 'images') {
+    const pics = v || [];
+    return `<div class="${w}"><label>${esc(f.label)}</label><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+      ${pics.map((p, n) => `<div style="text-align:center"><img src="${esc(p)}" alt="Picture ${n + 1}" style="display:block;width:96px;height:96px;object-fit:cover;border-radius:8px;margin-bottom:4px">${n ? `<button type="button" class="mv" data-act="picup" data-pk="${f.k}" data-n="${n}" title="Move earlier" aria-label="Move picture ${n + 1} earlier">←</button> ` : ''}<button type="button" class="mv" data-act="picdel" data-pk="${f.k}" data-n="${n}" title="Remove" aria-label="Remove picture ${n + 1}">✕</button></div>`).join('')}
+      ${pics.length < f.max ? `<input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden data-ups="${f.k}"><button type="button" class="mv" data-act="picadd" data-pk="${f.k}">+ Add pictures</button>` : ''}
+    </div></div>`;
+  }
   const type = { date: 'date', time: 'time', url: 'url' }[f.type] || 'text';
   const mode = { digits: 'numeric', coord: 'decimal' }[f.type];
   const ph = f.ph || (f.type === 'url' ? 'https://' : '');
@@ -275,19 +282,41 @@ $('#collRows').addEventListener('click', (e) => {
   if (act === 'noimg') list[i].image = '';
   if (act === 'up' && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
   if (act === 'down' && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
+  if (act === 'picadd') return card.querySelector(`[data-ups="${e.target.dataset.pk}"]`).click();
+  if (act === 'picup' || act === 'picdel') {
+    const pics = list[i][e.target.dataset.pk], n = +e.target.dataset.n;
+    const [p] = pics.splice(n, 1);
+    if (act === 'picup') pics.splice(n - 1, 0, p);
+  }
   if (act === 'upload') return card.querySelector('[data-up]').click();
   renderColl();
+});
+async function uploadImage(file) {
+  $('#msg').textContent = 'Optimizing image…';
+  const f = await shrinkImage(file);
+  $('#msg').textContent = 'Uploading…';
+  const r = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': f.type, Authorization: 'Bearer ' + token }, body: f });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data.path;
+}
+$('#collRows').addEventListener('change', async (e) => {
+  const k = e.target.dataset.ups; if (!k || !e.target.files.length) return;
+  const sc = MHB_SCHEMAS[tab], row = COLL[tab].doc[sc.listKey][+e.target.closest('.ed').dataset.i];
+  const max = sc.fields.find((f) => f.k === k).max, files = [...e.target.files];
+  const pics = row[k] = row[k] || [], take = files.slice(0, max - pics.length);
+  let err = files.length > take.length ? `Only ${max} pictures allowed — the rest were skipped` : '';
+  for (const file of take) {
+    try { pics.push(await uploadImage(file)); } catch (x) { err = 'Upload failed: ' + x.message; break; }
+  }
+  if (MHB_SCHEMAS[tab] === sc) renderColl();
+  if (err) $('#msg').textContent = err;
 });
 $('#collRows').addEventListener('change', async (e) => {
   if (!e.target.matches('[data-up]') || !e.target.files[0]) return;
   const i = +e.target.closest('.ed').dataset.i, sc = MHB_SCHEMAS[tab];
-  $('#msg').textContent = 'Optimizing image…';
-  const f = await shrinkImage(e.target.files[0]);
-  $('#msg').textContent = 'Uploading…';
-  const r = await fetch('/api/upload', { method: 'POST', headers: { 'Content-Type': f.type, Authorization: 'Bearer ' + token }, body: f });
-  const data = await r.json();
-  if (!r.ok) return ($('#msg').textContent = 'Upload failed: ' + data.error);
-  COLL[tab].doc[sc.listKey][i].image = data.path; renderColl();
+  try { COLL[tab].doc[sc.listKey][i].image = await uploadImage(e.target.files[0]); } catch (x) { return ($('#msg').textContent = 'Upload failed: ' + x.message); }
+  renderColl();
 });
 // Phone photos are often 4000px / 5 MB+. Scale to at most 1600px and re-encode as WebP (keeps transparency)
 // in the browser before uploading; small images that are already compact are sent as they are.
@@ -307,7 +336,7 @@ async function shrinkImage(file) {
 }
 $('#addColl').onclick = () => {
   const sc = MHB_SCHEMAS[tab], row = {};
-  sc.fields.forEach((f) => { row[f.k] = f.type === 'bool' ? !!f.def : (f.def || ''); });
+  sc.fields.forEach((f) => { row[f.k] = f.type === 'images' ? [] : f.type === 'bool' ? !!f.def : (f.def || ''); });
   COLL[tab].doc[sc.listKey].push({ ...row, ...sc.blank() });
   renderColl(); scrollTo(0, document.body.scrollHeight);
 };

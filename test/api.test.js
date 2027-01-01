@@ -156,3 +156,30 @@ test('announcements: section hidden when none, until before from rejected', asyn
   assert.match(await (await s.req('/')).text(), /<section class="announce" id="news" hidden/);
   assert.equal((await put('announcements', { announcements: [] }, { Authorization: 'Bearer nope' })).status, 401);
 });
+
+test('announcements: pictures, location, date and section headings', async () => {
+  const r = await put('announcements', { eyebrow: 'Heads up', title: 'What <is> new', title_es: 'Novedades', announcements: [
+    { title: 'Beach party', images: ['/uploads/a.webp', '/uploads/b.webp'], layout: 'top', alt: 'Van on the beach', icon: '🏖️', place: 'Playa Hermosa', address: 'Guanacaste', date: '2099-02-01', start: '14:00', end: '18:30' },
+    { title: 'Own map', images: ['/uploads/c.webp'], map: 'https://maps.app.goo.gl/xyz' },
+    { title: 'Plain' },
+  ] });
+  assert.equal(r.status, 200);
+  assert.deepEqual((await r.json()).announcements[2].images, []);
+  const sec = async (p) => (await (await s.req(p)).text()).split('id="news"')[1].split('</section>')[0];
+  const html = await sec('/');
+  assert.match(html, /Heads up<\/div><h2 id="ann-h">What &lt;is&gt; new</);
+  assert.match(html, /ann-pic-top/); assert.match(html, /ann-pic-side/);
+  assert.match(html, /src="\/uploads\/b\.webp" alt="Van on the beach \(2\/2\)"/);
+  assert.match(html, /📍 Playa Hermosa · Guanacaste/);
+  assert.match(html, /query=Playa%20Hermosa%2C%20Guanacaste/);
+  assert.match(html, /Sunday, February 1 · 2 PM – 6:30 PM/);
+  assert.match(html, /href="https:\/\/maps\.app\.goo\.gl\/xyz"/);
+  assert.match(html, /🏖️/);
+  assert.equal(html.split('ann-pics').length - 1, 2, 'no picture box without pictures');
+  assert.match(await sec('/es'), /Heads up<\/div><h2 id="ann-h">Novedades/);
+  for (const images of [['https://evil.example/x.jpg'], [{}], Array(7).fill('/uploads/a.webp')]) {
+    assert.equal((await put('announcements', { announcements: [{ title: 'x', images }] })).status, 400);
+  }
+  assert.equal((await put('announcements', { announcements: [] })).status, 200);
+  assert.match(await sec('/'), /<h2 id="ann-h">Announcements</, 'blank heading falls back');
+});
